@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand-primary: #0b7ea3;
+  --color-brand-primary-hover: #086887;
+  --color-brand-primary-dark: #0a4d68;
+  --color-brand-cyan: #18acd4;
+  --color-brand-cyan-soft: #e9f7fb;
+  --color-brand-plum: #804898;
+  --color-brand-plum-soft: #f4eef8;
+  --color-brand-magenta: #e02884;
+  --color-brand-magenta-soft: #fdf0f6;
+
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f7fafc;
+  --color-surface-warm: #faf9f6;
+
+  --color-ink: #0f172a;
+  --color-ink-muted: #334155;
+  --color-ink-subtle: #475569;
+
+  --color-border: #e2e8f0;
+  --color-footer: #11182c;
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-lora), Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes btn-ripple {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
   }
 }
 
+@keyframes stethoscope-heartbeat {
+  0% {
+    transform: scale(1);
+  }
+  22% {
+    transform: scale(1.24);
+  }
+  42% {
+    transform: scale(0.95);
+  }
+  64% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-btn-ripple {
+  animation: btn-ripple 550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-stethoscope-heartbeat {
+  animation: stethoscope-heartbeat 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-btn-ripple,
+  .animate-stethoscope-heartbeat {
+    animation: none;
+  }
+}
+
+::selection {
+  background-color: #d7f1f9;
+  color: #0a4d68;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  caret-color: var(--color-brand-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
 }

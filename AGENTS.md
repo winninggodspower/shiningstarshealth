@@ -8,6 +8,56 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+# Product Overview
+
+Shining Stars Healthcare Services (`shiningstarshealth.com`) is a modern psychiatric mental health and general wellness practice led by Dr. Grace Amah, DNP, PMHNP-BC, FNP, MSN.
+
+The website serves patients seeking compassionate, evidence-based medical and psychiatric care—both in-person in Houston, Texas and via telehealth across 8+ US states (TX, NY, NM, MA, CA, WA, CO, CT). Visitors can learn about clinical services and treated conditions, review Dr. Amah's credentials and clinical background, read patient education articles, reach out securely with inquiries, and book appointments online.
+
+The platform is built from scratch with Next.js (App Router) and TypeScript to deliver a clean, clinical, accessible, and human-centered healthcare experience with fast performance, trustworthy visual hierarchy, and streamlined appointment scheduling.
+
+# Core Features
+
+- Clinical practice landing experience with immediate trust signals and clear booking CTAs
+- Comprehensive medical & psychiatric service catalog (ADHD Testing, Weight Loss Management, Vitamin Infusion, Primary Care, Psychiatry Services, Genetic Testing, Anxiety & Depression) and treated-conditions guide
+- Provider biography, board certifications, education, and clinical experience timeline
+- Multi-state telehealth coverage overview and interactive FAQs
+- Streamlined online appointment booking and payment integration (replacing Wix Bookings)
+- Health & mental wellness blog / patient education articles (MDX or lightweight headless CMS)
+- Validated, HIPAA-conscious contact & inquiry workflow (replacing Wix CRM / Velo forms)
+- Accessible, responsive desktop and mobile experience with proper SEO metadata, dynamic sitemap, and legal/compliance pages (Privacy Policy, Terms of Use, Crisis/988 notice)
+
+# Scalable Folder Structure
+
+Use a feature-first structure.
+
+```text
+src/
+  app/                    # Next.js routes, layouts, metadata, sitemap, route handlers
+  features/
+    booking/              # Example feature (API/actions, UI, hooks, data/types)
+      api/
+      components/
+      hooks/
+      types/
+    services/             # Service catalog, conditions, telehealth coverage, FAQs
+    blog/                 # Blog listing, article rendering, MDX/CMS loader
+    contact/              # Contact form, validation, email/inquiry route handling
+    about/                # Clinician profile, credentials, education, timeline
+  shared/
+    ui/                   # Reusable UI primitives (shadcn/ui, buttons, cards, badges, accordions)
+    lib/                  # Generic helpers (formatting, validation, SEO metadata, utils)
+    config/               # Site-wide constants (clinic info, navigation, states, hours)
+  components/             # Global layout components (Header, MobileNav, Footer, CrisisBanner)
+```
+
+## Scaling Rules (short)
+
+- Keep route files in `src/app` thin; move domain UI and business logic into `src/features/*`.
+- If code is reused across features, move it to `src/shared/*`.
+- Keep global chrome (navigation, footer, page shells) in `src/components/*`.
+- Prefer small feature-scoped data modules, Server Actions/Route Handlers, and TypeScript types.
+
 <!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders
