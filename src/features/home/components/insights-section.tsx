@@ -27,7 +27,7 @@ export function InsightsSection() {
         </div>
 
         <div className="mt-12 grid gap-7 md:grid-cols-3">
-          {BLOG_ARTICLES.map((article) => (
+          {BLOG_ARTICLES.slice(0, 3).map((article) => (
             <article
               key={article.slug}
               className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand-primary/35 hover:shadow-[0_18px_40px_-24px_rgba(11,126,163,0.24)]"
