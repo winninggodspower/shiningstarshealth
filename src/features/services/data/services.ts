@@ -14,28 +14,73 @@ export interface ClinicalService {
 
 export const CLINICAL_SERVICES: ClinicalService[] = [
   {
-    slug: "psychiatry-services",
-    title: "Psychiatry Services",
+    slug: "primary-care",
+    title: "Primary Care",
     description:
-      "Compassionate evaluation, diagnosis, and evidence-based medication management tailored to help you restore balance, clarity, and lasting mental wellness.",
-    careFormat: "In-Person & Telehealth",
-    visitLength: "60-min initial · 30-min follow-up",
+      "Your foundation for preventative medicine, covering diagnostic screenings, illness management, routine examinations, and holistic wellbeing protocols.",
+    careFormat: "In-Person · Houston, TX",
+    visitLength: "Preventive exams · Screenings · Ongoing care",
     accent: "cyan",
     featured: true,
-    image: "/images/services/psychiatry-services.jpg",
+    image: "/images/services/primary-care.jpg",
     imageAlt:
-      "Calm, sunlit psychiatric consultation room with comfortable cream armchairs and warm wood accents",
+      "Bright, welcoming primary care consultation suite with a clinical stethoscope and blood pressure cuff on a warm oak desk",
+  },
+  {
+    slug: "weight-loss-management",
+    title: "Weight Loss Management",
+    description:
+      "Evidence-based nutritional counseling, clinical parameters tracking, and custom programs built to help you sustainably reach your health metrics.",
+    careFormat: "In-Person & Telehealth",
+    accent: "magenta",
+    image: "/images/services/weight-loss-management.jpg",
+    imageAlt:
+      "Active patient exercising as part of a medically guided weight management program",
+  },
+  {
+    slug: "vitamin-infusion",
+    title: "Vitamin Infusion",
+    description:
+      "Targeted intravenous hydration formulations designed to maximize systemic absorption, boost immune response, and elevate energy efficiency.",
+    careFormat: "In-Person · Houston, TX",
+    accent: "plum",
+    image: "/images/services/vitamin-infusion.jpg",
+    imageAlt:
+      "Sunlit medical IV hydration suite with comfortable recliner chair and sterile IV infusion stand",
   },
   {
     slug: "adhd-testing",
     title: "ADHD Testing",
     description:
-      "Comprehensive evaluations and clinical insights to understand attentional focus, executive function, and daily behavioral patterns.",
+      "Comprehensive evaluations and clinical insights to precisely understand attentional focus, executive function, and behavioral patterns.",
     careFormat: "In-Person & Telehealth",
-    accent: "plum",
+    accent: "cyan",
     image: "/images/services/adhd-testing.jpg",
     imageAlt:
       "Clinician conducting an ADHD and executive function assessment with laptop and stethoscope",
+  },
+  {
+    slug: "genetic-testing",
+    title: "Genetic Testing",
+    description:
+      "Gain insights into how your genetics may influence your mental health and medication response.",
+    careFormat: "In-Person & Telehealth",
+    accent: "magenta",
+    image: "/images/services/genetic-testing.jpg",
+    imageAlt:
+      "3D DNA double-helix visualization representing pharmacogenomic genetic testing",
+  },
+  {
+    slug: "psychiatry-services",
+    title: "Psychiatry Services",
+    description:
+      "Compassionate evaluation, diagnosis, and medical management options providing tailored solutions for mental health balance and stability.",
+    careFormat: "In-Person & Telehealth",
+    visitLength: "60-min initial · 30-min follow-up",
+    accent: "plum",
+    image: "/images/services/psychiatry-services.jpg",
+    imageAlt:
+      "Calm, sunlit psychiatric consultation room with comfortable cream armchairs and warm wood accents",
   },
   {
     slug: "anxiety-depression",
@@ -47,50 +92,6 @@ export const CLINICAL_SERVICES: ClinicalService[] = [
     image: "/images/services/anxiety-depression.jpg",
     imageAlt:
       "Patient speaking with a supportive mental health clinician during an evaluation session",
-  },
-  {
-    slug: "primary-care",
-    title: "Primary Care",
-    description:
-      "Preventative medicine covering diagnostic screenings, acute and chronic illness management, routine exams, and whole-body wellbeing.",
-    careFormat: "In-Person · Houston, TX",
-    accent: "magenta",
-    image: "/images/services/primary-care.jpg",
-    imageAlt:
-      "Clinician in protective gloves providing attentive preventative primary care",
-  },
-  {
-    slug: "weight-loss-management",
-    title: "Weight Loss Management",
-    description:
-      "Evidence-based nutritional guidance, clinical parameter tracking, and personalized medical programs built for sustainable health outcomes.",
-    careFormat: "In-Person & Telehealth",
-    accent: "cyan",
-    image: "/images/services/weight-loss-management.jpg",
-    imageAlt:
-      "Active patient exercising as part of a medically guided weight management program",
-  },
-  {
-    slug: "vitamin-infusion",
-    title: "Vitamin Infusion",
-    description:
-      "Targeted intravenous hydration formulations designed to support systemic absorption, immune resilience, and daily energy.",
-    careFormat: "In-Person · Houston, TX",
-    accent: "plum",
-    image: "/images/services/vitamin-infusion.jpg",
-    imageAlt:
-      "Sunlit medical IV hydration suite with comfortable recliner chair and sterile IV infusion stand",
-  },
-  {
-    slug: "genetic-testing",
-    title: "Genetic Testing",
-    description:
-      "Pharmacogenomic insights into how your genetics may influence mental health treatment and individual medication response.",
-    careFormat: "In-Person & Telehealth",
-    accent: "magenta",
-    image: "/images/services/genetic-testing.jpg",
-    imageAlt:
-      "3D DNA double-helix visualization representing pharmacogenomic genetic testing",
   },
 ];
 

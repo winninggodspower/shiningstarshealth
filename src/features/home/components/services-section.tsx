@@ -130,7 +130,9 @@ function ServiceCard({ service }: { service: ClinicalService }) {
         </div>
 
         <div className="mt-5 flex items-center justify-between gap-3 border-t border-border/60 pt-4">
-          <span className="text-xs text-ink-subtle">Personalized care plan</span>
+          <span className="text-xs text-ink-subtle">
+            {service.visitLength ?? "Personalized care plan"}
+          </span>
 
           <Link
             href={`/book?service=${service.slug}`}

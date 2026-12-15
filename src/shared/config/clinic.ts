@@ -51,21 +51,6 @@ export const NAV_LINKS: NavLink[] = [
 
 export const SERVICE_LINKS: ServiceLink[] = [
   {
-    label: "Psychiatry Services",
-    slug: "psychiatry-services",
-    href: "/services#psychiatry-services",
-  },
-  {
-    label: "ADHD Testing",
-    slug: "adhd-testing",
-    href: "/services#adhd-testing",
-  },
-  {
-    label: "Anxiety & Depression",
-    slug: "anxiety-depression",
-    href: "/services#anxiety-depression",
-  },
-  {
     label: "Primary Care",
     slug: "primary-care",
     href: "/services#primary-care",
@@ -81,8 +66,23 @@ export const SERVICE_LINKS: ServiceLink[] = [
     href: "/services#vitamin-infusion",
   },
   {
+    label: "ADHD Testing",
+    slug: "adhd-testing",
+    href: "/services#adhd-testing",
+  },
+  {
     label: "Genetic Testing",
     slug: "genetic-testing",
     href: "/services#genetic-testing",
+  },
+  {
+    label: "Psychiatry Services",
+    slug: "psychiatry-services",
+    href: "/services#psychiatry-services",
+  },
+  {
+    label: "Anxiety & Depression",
+    slug: "anxiety-depression",
+    href: "/services#anxiety-depression",
   },
 ];
