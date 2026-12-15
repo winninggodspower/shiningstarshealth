@@ -139,8 +139,8 @@ export function BookingSummary({
         </dl>
 
         <p className="mt-5 rounded-2xl bg-surface-subtle px-4 py-3 text-xs leading-relaxed text-ink-muted">
-          No payment is charged today. We verify coverage or confirm self-pay
-          rates with you prior to your scheduled session.
+          No payment is charged online today. Final visit confirmation and
+          payment instructions are sent directly to your email.
         </p>
       </div>
 

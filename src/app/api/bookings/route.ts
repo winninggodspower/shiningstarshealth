@@ -6,6 +6,11 @@ import {
 } from "@/features/booking/lib/booking-config";
 import { validateBookingInput } from "@/features/booking/lib/validation";
 import { CLINIC_INFO } from "@/shared/config/clinic";
+import {
+  getClinicRecipientEmail,
+  isResendConfigured,
+  sendResendEmail,
+} from "@/shared/lib/email";
 
 function generateReferenceId(): string {
   return `SSH-${randomBytes(3).toString("hex").toUpperCase()}`;
@@ -47,28 +52,32 @@ export async function POST(request: Request) {
   const service = getBookableService(data.serviceSlug);
   const referenceId = generateReferenceId();
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  if (!resendApiKey) {
+  if (!isResendConfigured()) {
     return NextResponse.json({ ok: true, referenceId, mode: "preview" });
   }
 
-  const recipient = process.env.CONTACT_TO_EMAIL ?? CLINIC_INFO.email;
-  const sender =
-    process.env.CONTACT_FROM_EMAIL ??
-    "Shining Stars Healthcare <onboarding@resend.dev>";
-
+  const clinicEmail = getClinicRecipientEmail();
   const durationMinutes =
     data.visitType === "initial"
       ? (service?.initialMinutes ?? 60)
       : (service?.followUpMinutes ?? 30);
 
-  const textBody = [
+  const serviceTitle = service?.title ?? data.serviceSlug;
+  const visitLabel =
+    data.visitType === "initial" ? "Initial Evaluation" : "Follow-Up Visit";
+  const formatLabel =
+    data.careMode === "in-person"
+      ? "In-Person (Houston, TX)"
+      : `Telehealth (${data.stateCode})`;
+  const formattedDate = formatReadableDate(data.date);
+
+  const clinicText = [
     `New Appointment Request (${referenceId}) — ${CLINIC_INFO.name}`,
     "",
-    `Service: ${service?.title ?? data.serviceSlug} (${durationMinutes} min)`,
-    `Visit Type: ${data.visitType === "initial" ? "Initial Evaluation" : "Follow-Up Visit"}`,
-    `Care Mode: ${data.careMode === "in-person" ? "In-Person (Houston, TX)" : `Telehealth (${data.stateCode})`}`,
-    `Preferred Date: ${formatReadableDate(data.date)}`,
+    `Service: ${serviceTitle} (${durationMinutes} min)`,
+    `Visit Type: ${visitLabel}`,
+    `Care Format: ${formatLabel}`,
+    `Preferred Date: ${formattedDate}`,
     `Preferred Time: ${data.timeSlot} (Central Time · CST/CDT)`,
     `Coverage / Payment: ${data.paymentPreference}`,
     "",
@@ -79,35 +88,14 @@ export async function POST(request: Request) {
     `Optional Notes: ${data.notes || "None provided"}`,
   ].join("\n");
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: [recipient],
-        reply_to: data.email,
-        subject: `[Appointment Request ${referenceId}] ${service?.title ?? data.serviceSlug} — ${data.firstName} ${data.lastName}`,
-        text: textBody,
-      }),
-    });
+  const clinicSent = await sendResendEmail({
+    to: clinicEmail,
+    replyTo: data.email,
+    subject: `[Appointment Request ${referenceId}] ${serviceTitle} — ${data.firstName} ${data.lastName}`,
+    text: clinicText,
+  });
 
-    if (!response.ok) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Unable to submit your appointment request right now. Please call us directly.",
-        },
-        { status: 502 },
-      );
-    }
-
-    return NextResponse.json({ ok: true, referenceId, mode: "sent" });
-  } catch {
+  if (!clinicSent) {
     return NextResponse.json(
       {
         ok: false,
@@ -117,4 +105,42 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   }
+
+  const customerText = [
+    `Hi ${data.firstName},`,
+    "",
+    `Thank you for requesting an appointment with ${CLINIC_INFO.name}. We have received your request and will reply shortly to finalize your visit time, intake forms, and payment or insurance verification.`,
+    "",
+    `Reference ID: ${referenceId}`,
+    `Provider: ${CLINIC_INFO.providerName}, ${CLINIC_INFO.providerCredentials}`,
+    `Service: ${serviceTitle} (${durationMinutes} min · ${visitLabel})`,
+    `Care Format: ${formatLabel}`,
+    `Requested Date & Time: ${formattedDate} at ${data.timeSlot} (Central Time · CST/CDT)`,
+    `Coverage Preference: ${data.paymentPreference}`,
+    "",
+    "Payment & Confirmation:",
+    "No payment was collected online. Any applicable visit fee, copay, or payment instructions will be shared directly by email once your appointment is confirmed.",
+    "",
+    `Need to make a change or ask a question? Reply directly to this email (${clinicEmail}) or call/text ${CLINIC_INFO.phoneDisplay} (Mon – Fri, 9:00 AM – 5:00 PM CST).`,
+    "",
+    "Emergency Notice: If you are experiencing a medical or mental health emergency, please call 911 or call/text 988 for the Suicide & Crisis Lifeline.",
+    "",
+    `Warm regards,`,
+    `${CLINIC_INFO.name}`,
+    `${CLINIC_INFO.cityState}`,
+  ].join("\n");
+
+  const acknowledgmentSent = await sendResendEmail({
+    to: data.email,
+    replyTo: clinicEmail,
+    subject: `Appointment Request Received (${referenceId}) — ${CLINIC_INFO.name}`,
+    text: customerText,
+  });
+
+  return NextResponse.json({
+    ok: true,
+    referenceId,
+    mode: "sent",
+    acknowledgmentSent,
+  });
 }

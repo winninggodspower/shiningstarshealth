@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { validateContactInput } from "@/features/contact/lib/validation";
 import { CLINIC_INFO } from "@/shared/config/clinic";
+import {
+  getClinicRecipientEmail,
+  isResendConfigured,
+  sendResendEmail,
+} from "@/shared/lib/email";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -34,18 +39,14 @@ export async function POST(request: Request) {
   const { firstName, lastName, email, phone, subject, message } =
     validation.data;
 
-  const resendApiKey = process.env.RESEND_API_KEY;
-  if (!resendApiKey) {
+  if (!isResendConfigured()) {
     return NextResponse.json({ ok: true, mode: "preview" });
   }
 
-  const recipient = process.env.CONTACT_TO_EMAIL ?? CLINIC_INFO.email;
-  const sender =
-    process.env.CONTACT_FROM_EMAIL ??
-    "Shining Stars Healthcare <onboarding@resend.dev>";
+  const clinicEmail = getClinicRecipientEmail();
 
-  const textBody = [
-    "New website inquiry — Shining Stars Healthcare Services",
+  const clinicText = [
+    `New website inquiry — ${CLINIC_INFO.name}`,
     "",
     `Name: ${firstName} ${lastName}`,
     `Email: ${email}`,
@@ -56,35 +57,14 @@ export async function POST(request: Request) {
     message,
   ].join("\n");
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${resendApiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: sender,
-        to: [recipient],
-        reply_to: email,
-        subject: `[Clinic Inquiry] ${subject} — ${firstName} ${lastName}`,
-        text: textBody,
-      }),
-    });
+  const clinicSent = await sendResendEmail({
+    to: clinicEmail,
+    replyTo: email,
+    subject: `[Clinic Inquiry] ${subject} — ${firstName} ${lastName}`,
+    text: clinicText,
+  });
 
-    if (!response.ok) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Unable to deliver your message right now. Please call us or email directly.",
-        },
-        { status: 502 },
-      );
-    }
-
-    return NextResponse.json({ ok: true, mode: "sent" });
-  } catch {
+  if (!clinicSent) {
     return NextResponse.json(
       {
         ok: false,
@@ -94,4 +74,31 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   }
+
+  const visitorText = [
+    `Hi ${firstName},`,
+    "",
+    `Thank you for contacting ${CLINIC_INFO.name}. We have received your inquiry regarding "${subject}" and typically respond within 1–2 business days.`,
+    "",
+    `If you need to add details or follow up, simply reply directly to this email (${clinicEmail}) or call/text ${CLINIC_INFO.phoneDisplay} (Mon – Fri, 9:00 AM – 5:00 PM CST).`,
+    "",
+    "Emergency Notice: If you are experiencing a medical or mental health emergency, please call 911 or call/text 988 for the Suicide & Crisis Lifeline.",
+    "",
+    "Warm regards,",
+    CLINIC_INFO.name,
+    CLINIC_INFO.cityState,
+  ].join("\n");
+
+  const acknowledgmentSent = await sendResendEmail({
+    to: email,
+    replyTo: clinicEmail,
+    subject: `We received your message — ${CLINIC_INFO.name}`,
+    text: visitorText,
+  });
+
+  return NextResponse.json({
+    ok: true,
+    mode: "sent",
+    acknowledgmentSent,
+  });
 }

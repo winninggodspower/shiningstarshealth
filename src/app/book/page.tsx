@@ -19,6 +19,13 @@ export default async function BookPage({
   const { service } = await searchParams;
   const matched = service ? getBookableService(service) : undefined;
   const todayIso = getClinicTodayISO();
+  const legacyCalUsername =
+    process.env.NEXT_PUBLIC_CAL_USERNAME?.trim() || undefined;
+  const calInitialUrl =
+    process.env.NEXT_PUBLIC_CAL_INITIAL_URL?.trim() ||
+    (legacyCalUsername ? `https://cal.com/${legacyCalUsername}` : undefined);
+  const calFollowUpUrl =
+    process.env.NEXT_PUBLIC_CAL_FOLLOWUP_URL?.trim() || undefined;
 
   return (
     <>
@@ -37,7 +44,12 @@ export default async function BookPage({
       </section>
 
       <section className="bg-white pb-20 sm:pb-24">
-        <BookingFlow initialServiceSlug={matched?.slug} todayIso={todayIso} />
+        <BookingFlow
+          initialServiceSlug={matched?.slug}
+          todayIso={todayIso}
+          calInitialUrl={calInitialUrl}
+          calFollowUpUrl={calFollowUpUrl}
+        />
       </section>
     </>
   );

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { BookingSummary } from "@/features/booking/components/booking-summary";
+import { CalEmbed } from "@/features/booking/components/cal-embed";
 import {
   BOOKABLE_SERVICES,
   formatReadableDate,
@@ -39,6 +40,8 @@ import { Button, StethoscopeButton } from "@/shared/ui/button";
 interface BookingFlowProps {
   initialServiceSlug?: string;
   todayIso: string;
+  calInitialUrl?: string;
+  calFollowUpUrl?: string;
 }
 
 const WEEKDAY_HEADERS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -56,7 +59,16 @@ const STEP_LABELS = [
 export function BookingFlow({
   initialServiceSlug,
   todayIso,
+  calInitialUrl,
+  calFollowUpUrl,
 }: BookingFlowProps) {
+  const hasLiveCalendar = Boolean(calInitialUrl || calFollowUpUrl);
+  const steps = hasLiveCalendar
+    ? [
+        { step: 1 as const, label: "Service & Format" },
+        { step: 2 as const, label: "Live Calendar & Confirm" },
+      ]
+    : STEP_LABELS;
   const defaultService =
     getBookableService(initialServiceSlug ?? "") ?? BOOKABLE_SERVICES[0];
 
@@ -94,6 +106,21 @@ export function BookingFlow({
 
   const selectedService =
     getBookableService(form.serviceSlug) ?? BOOKABLE_SERVICES[0];
+
+  const activeCalUrl =
+    form.visitType === "initial"
+      ? calInitialUrl || calFollowUpUrl
+      : calFollowUpUrl || calInitialUrl;
+
+  const calPrefillNotes = [
+    `Service: ${selectedService.title}`,
+    `Visit: ${form.visitType === "initial" ? "New Patient" : "Follow-Up"}`,
+    `Format: ${
+      form.careMode === "in-person"
+        ? "In-Person (Houston, TX)"
+        : `Telehealth (${form.stateCode})`
+    }`,
+  ].join(" | ");
   const monthCells = getMonthGrid(viewYear, viewMonth, todayIso);
   const availableSlots = form.date ? getTimeSlotsForISO(form.date) : [];
 
@@ -311,7 +338,7 @@ export function BookingFlow({
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
       <nav aria-label="Booking progress" className="mb-8">
         <ol className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
-          {STEP_LABELS.map((item) => {
+          {steps.map((item) => {
             const isCurrent = step === item.step;
             const isDone = step > item.step;
             const canClick = item.step < step;
@@ -554,171 +581,205 @@ export function BookingFlow({
 
           {step === 2 && (
             <div className="rounded-3xl border border-border/80 bg-white p-6 shadow-[0_18px_42px_-28px_rgba(15,23,42,0.14)] sm:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-2xl font-normal text-ink">
-                    2. Pick a date &amp; time
-                  </h2>
-                  <p className="mt-1 text-sm text-ink-muted">
-                    All times are shown in{" "}
-                    <strong className="font-medium text-ink">
-                      Central Time (CST / CDT · Houston, TX)
-                    </strong>
-                    .
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-6 grid gap-8 md:grid-cols-12">
-                <div className="md:col-span-7">
-                  <div className="rounded-2xl border border-border/80 p-4 sm:p-5">
-                    <div className="flex items-center justify-between">
-                      <span className="font-display text-base font-medium text-ink">
-                        {monthLabel}
-                      </span>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          disabled={isCurrentMonth}
-                          onClick={handlePrevMonth}
-                          aria-label="Previous month"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink transition-colors hover:bg-surface-subtle disabled:opacity-40"
-                        >
-                          <ChevronLeft className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleNextMonth}
-                          aria-label="Next month"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink transition-colors hover:bg-surface-subtle"
-                        >
-                          <ChevronRight className="h-4 w-4" />
-                        </button>
-                      </div>
+              {activeCalUrl ? (
+                <>
+                  <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-2xl font-normal text-ink">
+                        2. Choose a live time slot
+                      </h2>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        Synced directly with{" "}
+                        <strong className="font-medium text-ink">
+                          {CLINIC_INFO.providerName}&apos;s calendar
+                        </strong>{" "}
+                        for {selectedService.title}.
+                      </p>
                     </div>
-
-                    <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-ink-subtle">
-                      {WEEKDAY_HEADERS.map((d) => (
-                        <span key={d} className="py-1">
-                          {d}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="mt-1 grid grid-cols-7 gap-1">
-                      {monthCells.map((cell, index) => {
-                        if (!cell) {
-                          return <span key={`empty-${index}`} />;
-                        }
-
-                        const isSelected = form.date === cell.iso;
-
-                        return (
-                          <button
-                            key={cell.iso}
-                            type="button"
-                            disabled={cell.disabled}
-                            onClick={() => handleSelectDate(cell.iso)}
-                            title={
-                              cell.isSaturday && !cell.disabled
-                                ? "Limited Saturday appointment availability"
-                                : undefined
-                            }
-                            className={cn(
-                              "relative flex h-10 items-center justify-center rounded-xl text-sm font-medium tabular-nums transition-colors",
-                              cell.disabled &&
-                                "cursor-not-allowed text-slate-300",
-                              !cell.disabled &&
-                                !isSelected &&
-                                "text-ink hover:bg-brand-cyan-soft/70 hover:text-brand-primary",
-                              isSelected &&
-                                "bg-brand-primary font-semibold text-white shadow-xs",
-                              cell.isToday &&
-                                !isSelected &&
-                                "ring-1 ring-brand-primary/40",
-                            )}
-                          >
-                            {cell.day}
-                            {cell.isSaturday && !cell.disabled && !isSelected && (
-                              <span
-                                aria-hidden="true"
-                                className="absolute bottom-1 h-1 w-1 rounded-full bg-emerald-500"
-                              />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <p className="mt-3 text-[11px] text-ink-subtle">
-                      Mon – Fri regular hours · Green dot indicates limited
-                      Saturday availability · Closed Sunday
-                    </p>
                   </div>
-                  {errors.date && (
-                    <p className="mt-2 text-xs text-rose-700">{errors.date}</p>
-                  )}
-                </div>
 
-                <div className="md:col-span-5">
-                  <p className="flex items-center gap-2 text-sm font-medium text-ink">
-                    <Clock className="h-4 w-4 text-brand-primary" />
-                    Available Times
-                  </p>
+                  <CalEmbed url={activeCalUrl} prefillNotes={calPrefillNotes} />
 
-                  {!form.date ? (
-                    <div className="mt-3 flex h-56 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-subtle/60 px-4 text-center">
-                      <CalendarDays className="h-6 w-6 text-brand-cyan" />
-                      <p className="mt-2 text-sm font-medium text-ink">
-                        Select a date first
-                      </p>
-                      <p className="mt-1 text-xs text-ink-subtle">
-                        Choose an open day on the calendar to view available
-                        Central Time slots.
+                  <div className="mt-6 flex items-center justify-between border-t border-border/70 pt-5">
+                    <Button variant="outline" onClick={() => setStep(1)}>
+                      <ArrowLeft className="h-4 w-4" />
+                      <span>Back</span>
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="font-display text-2xl font-normal text-ink">
+                        2. Pick a date &amp; time
+                      </h2>
+                      <p className="mt-1 text-sm text-ink-muted">
+                        All times are shown in{" "}
+                        <strong className="font-medium text-ink">
+                          Central Time (CST / CDT · Houston, TX)
+                        </strong>
+                        .
                       </p>
                     </div>
-                  ) : (
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      {availableSlots.map((slot) => {
-                        const isSelected = form.timeSlot === slot;
-                        return (
-                          <button
-                            key={slot}
-                            type="button"
-                            onClick={() => updateField("timeSlot", slot)}
-                            className={cn(
-                              "rounded-xl border px-3 py-2.5 text-xs font-semibold tabular-nums transition-colors sm:text-[13px]",
-                              isSelected
-                                ? "border-brand-primary bg-brand-primary text-white shadow-xs"
-                                : "border-border bg-white text-ink hover:border-brand-primary/40 hover:bg-brand-cyan-soft/45",
-                            )}
-                          >
-                            {slot}
-                          </button>
-                        );
-                      })}
+                  </div>
+
+                  <div className="mt-6 grid gap-8 md:grid-cols-12">
+                    <div className="md:col-span-7">
+                      <div className="rounded-2xl border border-border/80 p-4 sm:p-5">
+                        <div className="flex items-center justify-between">
+                          <span className="font-display text-base font-medium text-ink">
+                            {monthLabel}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={isCurrentMonth}
+                              onClick={handlePrevMonth}
+                              aria-label="Previous month"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink transition-colors hover:bg-surface-subtle disabled:opacity-40"
+                            >
+                              <ChevronLeft className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleNextMonth}
+                              aria-label="Next month"
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink transition-colors hover:bg-surface-subtle"
+                            >
+                              <ChevronRight className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-ink-subtle">
+                          {WEEKDAY_HEADERS.map((d) => (
+                            <span key={d} className="py-1">
+                              {d}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="mt-1 grid grid-cols-7 gap-1">
+                          {monthCells.map((cell, index) => {
+                            if (!cell) {
+                              return <span key={`empty-${index}`} />;
+                            }
+
+                            const isSelected = form.date === cell.iso;
+
+                            return (
+                              <button
+                                key={cell.iso}
+                                type="button"
+                                disabled={cell.disabled}
+                                onClick={() => handleSelectDate(cell.iso)}
+                                title={
+                                  cell.isSaturday && !cell.disabled
+                                    ? "Limited Saturday appointment availability"
+                                    : undefined
+                                }
+                                className={cn(
+                                  "relative flex h-10 items-center justify-center rounded-xl text-sm font-medium tabular-nums transition-colors",
+                                  cell.disabled &&
+                                    "cursor-not-allowed text-slate-300",
+                                  !cell.disabled &&
+                                    !isSelected &&
+                                    "text-ink hover:bg-brand-cyan-soft/70 hover:text-brand-primary",
+                                  isSelected &&
+                                    "bg-brand-primary font-semibold text-white shadow-xs",
+                                  cell.isToday &&
+                                    !isSelected &&
+                                    "ring-1 ring-brand-primary/40",
+                                )}
+                              >
+                                {cell.day}
+                                {cell.isSaturday &&
+                                  !cell.disabled &&
+                                  !isSelected && (
+                                    <span
+                                      aria-hidden="true"
+                                      className="absolute bottom-1 h-1 w-1 rounded-full bg-emerald-500"
+                                    />
+                                  )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <p className="mt-3 text-[11px] text-ink-subtle">
+                          Mon – Fri regular hours · Green dot indicates limited
+                          Saturday availability · Closed Sunday
+                        </p>
+                      </div>
+                      {errors.date && (
+                        <p className="mt-2 text-xs text-rose-700">
+                          {errors.date}
+                        </p>
+                      )}
                     </div>
-                  )}
 
-                  {errors.timeSlot && (
-                    <p className="mt-2 text-xs text-rose-700">
-                      {errors.timeSlot}
-                    </p>
-                  )}
-                </div>
-              </div>
+                    <div className="md:col-span-5">
+                      <p className="flex items-center gap-2 text-sm font-medium text-ink">
+                        <Clock className="h-4 w-4 text-brand-primary" />
+                        Available Times
+                      </p>
 
-              <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-6">
-                <Button variant="outline" onClick={() => setStep(1)}>
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>Back</span>
-                </Button>
+                      {!form.date ? (
+                        <div className="mt-3 flex h-56 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-surface-subtle/60 px-4 text-center">
+                          <CalendarDays className="h-6 w-6 text-brand-cyan" />
+                          <p className="mt-2 text-sm font-medium text-ink">
+                            Select a date first
+                          </p>
+                          <p className="mt-1 text-xs text-ink-subtle">
+                            Choose an open day on the calendar to view available
+                            Central Time slots.
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                          {availableSlots.map((slot) => {
+                            const isSelected = form.timeSlot === slot;
+                            return (
+                              <button
+                                key={slot}
+                                type="button"
+                                onClick={() => updateField("timeSlot", slot)}
+                                className={cn(
+                                  "rounded-xl border px-3 py-2.5 text-xs font-semibold tabular-nums transition-colors sm:text-[13px]",
+                                  isSelected
+                                    ? "border-brand-primary bg-brand-primary text-white shadow-xs"
+                                    : "border-border bg-white text-ink hover:border-brand-primary/40 hover:bg-brand-cyan-soft/45",
+                                )}
+                              >
+                                {slot}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
 
-                <Button size="lg" onClick={goToStep3}>
-                  <span>Next: Your Details</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
+                      {errors.timeSlot && (
+                        <p className="mt-2 text-xs text-rose-700">
+                          {errors.timeSlot}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-border/70 pt-6">
+                    <Button variant="outline" onClick={() => setStep(1)}>
+                      <ArrowLeft className="h-4 w-4" />
+                      <span>Back</span>
+                    </Button>
+
+                    <Button size="lg" onClick={goToStep3}>
+                      <span>Next: Your Details</span>
+                      <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
