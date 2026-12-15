@@ -3,8 +3,8 @@ import { validateContactInput } from "@/features/contact/lib/validation";
 import { CLINIC_INFO } from "@/shared/config/clinic";
 import {
   getClinicRecipientEmail,
-  isResendConfigured,
-  sendResendEmail,
+  isEmailConfigured,
+  sendTransactionalEmail,
 } from "@/shared/lib/email";
 
 export async function POST(request: Request) {
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   const { firstName, lastName, email, phone, subject, message } =
     validation.data;
 
-  if (!isResendConfigured()) {
+  if (!isEmailConfigured()) {
     return NextResponse.json({ ok: true, mode: "preview" });
   }
 
@@ -57,9 +57,11 @@ export async function POST(request: Request) {
     message,
   ].join("\n");
 
-  const clinicSent = await sendResendEmail({
+  const clinicSent = await sendTransactionalEmail({
     to: clinicEmail,
+    toName: CLINIC_INFO.name,
     replyTo: email,
+    replyToName: `${firstName} ${lastName}`,
     subject: `[Clinic Inquiry] ${subject} — ${firstName} ${lastName}`,
     text: clinicText,
   });
@@ -89,9 +91,11 @@ export async function POST(request: Request) {
     CLINIC_INFO.cityState,
   ].join("\n");
 
-  const acknowledgmentSent = await sendResendEmail({
+  const acknowledgmentSent = await sendTransactionalEmail({
     to: email,
+    toName: `${firstName} ${lastName}`,
     replyTo: clinicEmail,
+    replyToName: CLINIC_INFO.name,
     subject: `We received your message — ${CLINIC_INFO.name}`,
     text: visitorText,
   });

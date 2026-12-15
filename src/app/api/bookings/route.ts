@@ -8,8 +8,8 @@ import { validateBookingInput } from "@/features/booking/lib/validation";
 import { CLINIC_INFO } from "@/shared/config/clinic";
 import {
   getClinicRecipientEmail,
-  isResendConfigured,
-  sendResendEmail,
+  isEmailConfigured,
+  sendTransactionalEmail,
 } from "@/shared/lib/email";
 
 function generateReferenceId(): string {
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   const service = getBookableService(data.serviceSlug);
   const referenceId = generateReferenceId();
 
-  if (!isResendConfigured()) {
+  if (!isEmailConfigured()) {
     return NextResponse.json({ ok: true, referenceId, mode: "preview" });
   }
 
@@ -88,9 +88,11 @@ export async function POST(request: Request) {
     `Optional Notes: ${data.notes || "None provided"}`,
   ].join("\n");
 
-  const clinicSent = await sendResendEmail({
+  const clinicSent = await sendTransactionalEmail({
     to: clinicEmail,
+    toName: CLINIC_INFO.name,
     replyTo: data.email,
+    replyToName: `${data.firstName} ${data.lastName}`,
     subject: `[Appointment Request ${referenceId}] ${serviceTitle} — ${data.firstName} ${data.lastName}`,
     text: clinicText,
   });
@@ -130,9 +132,11 @@ export async function POST(request: Request) {
     `${CLINIC_INFO.cityState}`,
   ].join("\n");
 
-  const acknowledgmentSent = await sendResendEmail({
+  const acknowledgmentSent = await sendTransactionalEmail({
     to: data.email,
+    toName: `${data.firstName} ${data.lastName}`,
     replyTo: clinicEmail,
+    replyToName: CLINIC_INFO.name,
     subject: `Appointment Request Received (${referenceId}) — ${CLINIC_INFO.name}`,
     text: customerText,
   });
