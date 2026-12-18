@@ -1,11 +1,17 @@
 import { ArrowRight, Clock } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { BLOG_ARTICLES } from "@/features/blog/data/articles";
+import { getAllArticles } from "@/features/blog/api/articles";
 import { Button } from "@/shared/ui/button";
 
 /** Editorial 3-column medical blog preview linking into the patient education library. */
-export function InsightsSection() {
+export async function InsightsSection() {
+  const articles = (await getAllArticles()).slice(0, 3);
+
+  if (articles.length === 0) {
+    return null;
+  }
+
   return (
     <section className="border-t border-border/70 bg-white py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -27,7 +33,7 @@ export function InsightsSection() {
         </div>
 
         <div className="mt-12 grid gap-7 md:grid-cols-3">
-          {BLOG_ARTICLES.slice(0, 3).map((article) => (
+          {articles.map((article) => (
             <article
               key={article.slug}
               className="group flex flex-col overflow-hidden rounded-2xl border border-border/80 bg-white transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-brand-primary/35 hover:shadow-[0_18px_40px_-24px_rgba(11,126,163,0.24)]"

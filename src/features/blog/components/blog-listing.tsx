@@ -4,7 +4,10 @@ import { ArrowRight, Clock, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import type { BlogArticle } from "@/features/blog/data/articles";
+import {
+  formatArticleDate,
+  type BlogArticle,
+} from "@/features/blog/types/article";
 import { cn } from "@/shared/lib/utils";
 import { ScrollReveal } from "@/shared/ui/scroll-reveal";
 
@@ -107,7 +110,17 @@ export function BlogListing({ articles, categories }: BlogListingProps) {
             </div>
           </div>
 
-          {filteredArticles.length === 0 ? (
+          {articles.length === 0 ? (
+            <div className="mt-12 rounded-3xl border border-border/80 bg-surface-subtle/60 px-6 py-14 text-center">
+              <h2 className="font-display text-2xl font-normal text-ink">
+                No articles published yet
+              </h2>
+              <p className="mx-auto mt-2 max-w-md text-sm text-ink-muted">
+                New patient education guides from Dr. Grace Amah will appear
+                here as soon as they are published.
+              </p>
+            </div>
+          ) : filteredArticles.length === 0 ? (
             <div className="mt-12 rounded-3xl border border-border/80 bg-surface-subtle/60 px-6 py-14 text-center">
               <h2 className="font-display text-2xl font-normal text-ink">
                 No matching guides found
@@ -150,13 +163,21 @@ export function BlogListing({ articles, categories }: BlogListingProps) {
 
                   <div className="flex flex-col justify-between p-7 sm:p-9 lg:col-span-6">
                     <div>
-                      <div className="flex items-center gap-2 text-xs text-ink-subtle">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-subtle">
                         <Clock
                           className="h-3.5 w-3.5 text-brand-cyan"
                           strokeWidth={2}
                           aria-hidden="true"
                         />
                         <span>{featuredArticle.readTime}</span>
+                        {formatArticleDate(featuredArticle.publishedAt) && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <time dateTime={featuredArticle.publishedAt}>
+                              {formatArticleDate(featuredArticle.publishedAt)}
+                            </time>
+                          </>
+                        )}
                         <span aria-hidden="true">·</span>
                         <span>Featured Guide</span>
                       </div>
@@ -228,15 +249,26 @@ export function BlogListing({ articles, categories }: BlogListingProps) {
 
                         <div className="flex flex-1 flex-col justify-between p-6">
                           <div>
-                            <div className="flex items-center gap-2 text-xs text-ink-subtle">
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-subtle">
                               <Clock
                                 className="h-3.5 w-3.5 text-brand-cyan"
                                 strokeWidth={2}
                                 aria-hidden="true"
                               />
                               <span>{article.readTime}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>Patient Guide</span>
+                              {formatArticleDate(article.publishedAt) ? (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <time dateTime={article.publishedAt}>
+                                    {formatArticleDate(article.publishedAt)}
+                                  </time>
+                                </>
+                              ) : (
+                                <>
+                                  <span aria-hidden="true">·</span>
+                                  <span>Patient Guide</span>
+                                </>
+                              )}
                             </div>
 
                             <h2 className="mt-3 font-display text-xl font-normal leading-snug text-ink transition-colors group-hover:text-brand-primary">

@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
-import { BLOG_ARTICLES } from "@/features/blog/data/articles";
+import { getAllArticleSlugs } from "@/features/blog/api/articles";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
   "https://www.shiningstarshealth.com";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
+  const articleSlugs = await getAllArticleSlugs();
 
   const staticRoutes: MetadataRoute.Sitemap = [
     {
@@ -59,9 +60,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const blogRoutes: MetadataRoute.Sitemap = BLOG_ARTICLES.map((article) => ({
+  const blogRoutes: MetadataRoute.Sitemap = articleSlugs.map((article) => ({
     url: `${BASE_URL}/blog/${article.slug}`,
-    lastModified,
+    lastModified: article.publishedAt
+      ? new Date(article.publishedAt)
+      : lastModified,
     changeFrequency: "monthly",
     priority: 0.7,
   }));

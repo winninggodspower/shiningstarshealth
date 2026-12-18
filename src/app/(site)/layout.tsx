@@ -4,7 +4,7 @@ import { MotionProvider } from "@/components/motion-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CLINIC_INFO } from "@/shared/config/clinic";
-import "./globals.css";
+import "../globals.css";
 
 const lora = Lora({
   subsets: ["latin"],

@@ -1,27 +1,8 @@
-export interface ArticleSection {
-  heading: string;
-  paragraphs: string[];
-}
+import type { ArticleSection, BlogArticle } from "@/features/blog/types/article";
 
-export interface BlogArticle {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  readTime: string;
-  coverImage: string;
-  coverAlt: string;
-  relatedServiceSlug: string;
-  author: {
-    name: string;
-    credentials: string;
-    avatar: string;
-  };
-  keyTakeaways: string[];
-  sections: ArticleSection[];
-}
+export type { ArticleSection, BlogArticle };
 
-// Starter patient-education articles ready to expand or connect to MDX/CMS when additional posts are published.
+// Starter patient-education articles used as fallback when Sanity CMS is not yet configured.
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
     slug: "preventive-primary-care-annual-wellness-guide",
